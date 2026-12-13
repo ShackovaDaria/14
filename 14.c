@@ -24,20 +24,32 @@ int main() {
         printf("3 - Задание 3, вариант 33 (среднее отклонение от A на k-кратных позициях)\n");
         printf("0 - Выход\n");
         printf("Выбор: ");
-        scanf("%d", &choice);
+        if (scanf("%d", &choice) != 1) {
+            printf("Ошибка ввода пункта меню\n");
+            break;
+        }
 
         switch (choice) {
             case 1: {
+                int new_size;
                 printf("Введите размер массива > ");
-                scanf("%d", &size);
+                if (scanf("%d", &new_size) != 1) {
+                    printf("Ошибка ввода размера массива\n");
+                    return 1;
+                }
 
-                if (size <= 0 || size > 1000) {
+                if (new_size <= 0 || new_size > 1000) {
                     printf("Некорректный размер массива (допустимо от 1 до 1000)\n");
-                    size = 0;
                     break;
                 }
 
-                full_elements(array, size);
+                size = new_size;
+                if (full_elements(array, size) == NULL) {
+                    printf("Ошибка ввода элементов массива\n");
+                    size = 0;
+                    return 1;
+                }
+
                 calc_elements(array, size);
                 put_elements(array, size);
                 break;
@@ -50,9 +62,16 @@ int main() {
 
                 int begin, end;
                 printf("Введите индекс begin (0..%d): ", size - 1);
-                scanf("%d", &begin);
+                if (scanf("%d", &begin) != 1) {
+                    printf("Ошибка ввода индекса begin\n");
+                    return 1;
+                }
+
                 printf("Введите индекс end (0..%d): ", size - 1);
-                scanf("%d", &end);
+                if (scanf("%d", &end) != 1) {
+                    printf("Ошибка ввода индекса end\n");
+                    return 1;
+                }
 
                 if (begin < 0 || end < 0 || begin >= size || end >= size || begin > end) {
                     printf("Некорректный интервал индексов\n");
@@ -63,7 +82,10 @@ int main() {
 
                 double target;
                 printf("Введите искомое значение элемента: ");
-                scanf("%lf", &target);
+                if (scanf("%lf", &target) != 1) {
+                    printf("Ошибка ввода искомого значения\n");
+                    return 1;
+                }
 
                 int idx = find_element(array, size, target);
                 if (idx != -1) {
@@ -82,9 +104,16 @@ int main() {
                 double A;
                 int k;
                 printf("Введите значение A: ");
-                scanf("%lf", &A);
+                if (scanf("%lf", &A) != 1) {
+                    printf("Ошибка ввода значения A\n");
+                    return 1;
+                }
+
                 printf("Введите кратность k (k > 0): ");
-                scanf("%d", &k);
+                if (scanf("%d", &k) != 1) {
+                    printf("Ошибка ввода параметра k\n");
+                    return 1;
+                }
 
                 if (k <= 0) {
                     printf("Параметр k должен быть больше 0\n");
@@ -110,7 +139,9 @@ int main() {
 double* full_elements(double *ptr_array, int n) {
     for (int i = 0; i < n; i++) {
         printf("array[%d] = ", i);
-        scanf("%lf", ptr_array + i);
+        if (scanf("%lf", ptr_array + i) != 1) {
+            return NULL;
+        }
     }
     return ptr_array;
 }
@@ -125,7 +156,7 @@ int put_elements(double *ptr_array, int n) {
 
 double* calc_elements(double *ptr_array, int n) {
     for (int i = 0; i < n; i++) {
-        *(ptr_array + i) = *(ptr_array + i) + 1.0;
+        *(ptr_array + i) = *(ptr_array + i) * 2.0;
     }
     return ptr_array;
 }
@@ -152,7 +183,7 @@ double z3_var33(double *ptr_array, int n, double A, int k) {
     int count = 0;
 
     for (int i = 0; i < n; i++) {
-        if (i % k == 0) {
+        if ((i + 1) % k == 0) {
             sum_diff += fabs(*(ptr_array + i) - A);
             count++;
         }
